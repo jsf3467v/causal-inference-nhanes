@@ -17,7 +17,7 @@ cohort_flow <- function(frame) {
 }
 
 # Analysis variables only. Cause of death is blank for survivors by design
-# and bookkeeping columns cannot be missing, so neither belongs here.
+# and bookkeeping columns cannot be missing, which keeps both out of here.
 missingness <- function(cohort) {
   vars <- c("age", "sex", "race", "education", "income_ratio", "smoke",
             "prior_disease", "bmi", "active_min")

@@ -31,7 +31,7 @@ local_copy <- function(url, file) {
   file
 }
 
-# all_of stops on a column absent from a cycle instead of dropping it.
+# A column absent from a cycle stops all_of instead of being dropped.
 nhanes_table <- function(cyc, suffix, stem, columns) {
   table <- paste0(stem, "_", suffix)
   url   <- paste0(nhanes_base, "/", substr(cyc, 1, 4), "/DataFiles/", table, ".xpt")

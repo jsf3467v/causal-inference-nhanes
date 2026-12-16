@@ -1,5 +1,6 @@
-# Sources R/ from the project root, found by walking up to _targets.R, so the
-# suite runs from the root, from tests/testthat, and in continuous integration.
+# Sources R/ from the project root, found by walking up to _targets.R, which
+# lets the suite run from the root, from tests/testthat, and in continuous
+# integration.
 
 project_root <- function(start = ".") {
   path <- normalizePath(start, mustWork = TRUE)

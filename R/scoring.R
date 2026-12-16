@@ -1,5 +1,5 @@
-# One scoring definition shared by the tuning stage and the final evaluation,
-# so the numbers are comparable. Thread count is fixed so a fixed seed grows
+# One scoring definition shared by the tuning stage and the final evaluation
+# keeps the numbers comparable. A fixed thread count lets a fixed seed grow
 # the same forest on any machine.
 
 forest_threads <- 2L

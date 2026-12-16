@@ -1,5 +1,5 @@
-# The adjustment sets are derived, so this pin is where an accidental edit to
-# the diagram surfaces before it reaches an estimate.
+# The adjustment sets are derived, which makes this pin the place where an
+# accidental edit to the diagram surfaces before it reaches an estimate.
 
 test_that("the diagram derives the expected adjustment sets", {
   dag <- study_dag()

@@ -45,8 +45,8 @@ negative_table <- function(dat, reps, adjusters, months) {
                      estimate, se, ci_low, ci_high, replicates)
 }
 
-# The interval exponentiates from the log scale, so the ratio limits stay
-# positive and respect the skew of a ratio. The limit nearest the null is the
+# The interval exponentiates from the log scale, which keeps the ratio limits
+# positive and respects the skew of a ratio. The limit nearest the null is the
 # upper one for a protective ratio, and an interval that crosses one gives 1.
 evalue_table <- function(est) {
   row  <- est[est$statistic == "log_rr", ]

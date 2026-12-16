@@ -1,5 +1,5 @@
-# Output writers. Each creates the parent directory and returns the path, so
-# file targets track what they wrote.
+# Output writers. Each creates the parent directory and returns the path,
+# which lets file targets track what they wrote.
 
 writable <- function(path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)

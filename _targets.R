@@ -8,7 +8,8 @@ library(tarchetypes)
 
 tar_source("R")
 
-# timeROC evaluates Surv() without a namespace, so survival stays attached.
+# The survival package stays attached because timeROC evaluates Surv()
+# without a namespace.
 tar_option_set(packages = "survival")
 
 options(timeout = 600)

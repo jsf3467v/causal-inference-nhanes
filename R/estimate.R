@@ -82,8 +82,8 @@ e_value <- function(rr) {
   r + sqrt(r * (r - 1))
 }
 
-# No estimation step draws a random number, so replicate results are identical
-# at any worker count.
+# No estimation step draws a random number, which keeps replicate results
+# identical at any worker count.
 replicate_cores <- function() {
   if (.Platform$OS.type == "windows") 1L
   else max(1L, parallel::detectCores() - 1L)

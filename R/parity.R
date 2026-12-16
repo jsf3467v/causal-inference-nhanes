@@ -1,6 +1,6 @@
 # The cohort builds twice, once in R and once in DuckDB from the SQL files.
-# parity_check compares four counts from both paths and stops the pipeline on
-# any divergence.
+# Four counts from both paths are compared, and any divergence stops the
+# pipeline.
 
 sql_steps <- c("treatment", "smoking", "comorbidity", "outcome", "covariates",
                "analysis_table", "eligibility")

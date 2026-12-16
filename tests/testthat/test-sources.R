@@ -23,8 +23,8 @@ test_that("raw_bundle reads every cached table and the fixed-width layout", {
   expect_named(out, names(raw))
   for (k in c("demo", "paq", "smq", "mcq", "bmx")) {
     expect_equal(nrow(out[[k]]), nrow(raw[[k]]))
-    expect_equal(as.data.frame(dplyr::arrange(out[[k]], SEQN)),
-                 as.data.frame(raw[[k]]), ignore_attr = TRUE, tolerance = 1e-6)
+    expect_equal(lapply(dplyr::arrange(out[[k]], SEQN), as.vector),
+                 lapply(raw[[k]], as.vector), tolerance = 1e-6)
   }
   mort <- dplyr::arrange(out$mort, SEQN)
   expect_equal(mort$eligstat, raw$mort$eligstat)

@@ -72,7 +72,7 @@ fixture_mort <- function(seqn, age, vig) {
 
 fixture_frame <- function(...) analysis_frame(fixture_raw(...))
 
-# Writes the bundle as the cached raw files, so the readers run offline.
+# Writes the bundle as the cached raw files, which lets the readers run offline.
 fixture_files <- function(raw, dir) {
   out <- file.path(dir, "data", "raw")
   dir.create(out, recursive = TRUE)

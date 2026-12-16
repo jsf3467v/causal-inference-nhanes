@@ -1,5 +1,5 @@
 # Act 1. A random survival forest for time to death, fit on each person's
-# real follow-up rather than a censored five-year label. Body mass index is a
+# real follow-up in place of a censored five-year label. Body mass index is a
 # predictor here and a mediator in Act 2.
 #
 # Three partitions stratified on the event indicator. The node size is tuned

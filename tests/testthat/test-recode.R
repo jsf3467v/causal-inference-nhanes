@@ -27,7 +27,7 @@ test_that("exposure converts days and minutes to moderate-equivalent minutes", {
   # PAQ655 = 77, refused day count, poisons the total rather than counting zero.
   expect_true(is.na(out$active_min[3]))
   expect_true(is.na(out$met_guideline[3]))
-  # Both screeners answered no, so the total is a real zero.
+  # Both screeners answered no, which makes the total a real zero.
   expect_equal(out$active_min[4], 0)
   expect_equal(out$met_guideline[4], 0L)
   # 1 x 40 moderate plus 2 x 20 vigorous doubled is 120, below the threshold.
@@ -89,7 +89,7 @@ test_that("covariates labels the coded fields and pools the exam weight", {
   expect_equal(as.character(out$education),
                c("College graduate", NA, NA, "High school or GED"))
   expect_equal(out$sex, c("male", "female", "male", "female"))
-  # Two distinct cycles in the fixture, so the weight halves.
+  # Two distinct cycles in the fixture halve the weight.
   expect_equal(out$pooled_weight, c(6000, 3000, 4500, 1500))
 })
 
