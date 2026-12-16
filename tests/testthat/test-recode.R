@@ -1,7 +1,5 @@
-# Fixtures for the recoding paths, which is where a quiet error does the most
-# damage because nothing downstream would notice. Every sentinel asserted in a
-# comment appears in the fixture, so the file doubles as documentation of the
-# codebook rather than a description of it.
+# Fixtures for the recoding paths, where a quiet error would pass unnoticed
+# downstream. Every sentinel named in a comment appears in its fixture.
 
 test_that("na_high sends sentinel codes to missing and keeps real values", {
   expect_equal(na_high(c(3, 77, 99, 0), 77), c(3, NA, NA, 0))
@@ -108,6 +106,27 @@ test_that("covariates sends codes outside the published range to missing", {
   expect_true(is.na(out$race[1]))       # RIDRETH1 has no code 6
   expect_true(is.na(out$education[1]))  # DMDEDUC2 has no code 6
   expect_true(is.na(out$sex[2]))        # case_when falls through, unlike recode
+})
+
+test_that("answered_yes maps 1 and 2 and sends every other code to missing", {
+  expect_equal(answered_yes(c(1, 2, 7, 9, NA)), c(TRUE, FALSE, NA, NA, NA))
+})
+
+test_that("analysis_frame joins every source once per participant", {
+  raw   <- fixture_raw(n = 300)
+  frame <- analysis_frame(raw)
+  expect_equal(nrow(frame), nrow(raw$demo))
+  expect_equal(frame$row_id, seq_len(nrow(frame)))
+  expect_true(all(c("active_min", "met_guideline", "smoke", "prior_disease",
+                    "bmi", "eligible_mort", "died", "follow_months", "ucod")
+                  %in% names(frame)))
+  expect_equal(frame$bmi, raw$bmx$BMXBMI[match(frame$SEQN, raw$bmx$SEQN)])
+})
+
+test_that("analysis_frame stops on a duplicated participant", {
+  raw <- fixture_raw(n = 300)
+  raw$mort <- dplyr::bind_rows(raw$mort, raw$mort[1, ])
+  expect_error(analysis_frame(raw))
 })
 
 test_that("study keeps only eligible adults with complete follow-up", {

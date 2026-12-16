@@ -2,22 +2,23 @@
 # parity_check compares four counts from both paths and stops the pipeline on
 # any divergence.
 
+sql_steps <- c("treatment", "smoking", "comorbidity", "outcome", "covariates",
+               "analysis_table", "eligibility")
+
 sql_text <- function(path) paste(readLines(path), collapse = "\n")
 
 duckdb_checks <- function(raw, sql_dir, db_path) {
-  steps <- c("treatment", "smoking", "comorbidity", "outcome", "covariates",
-             "analysis_table", "eligibility")
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = parent_dir(db_path))
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = writable(db_path))
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
   purrr::iwalk(raw, function(tbl, name)
     DBI::dbWriteTable(con, name, haven::zap_labels(tbl), overwrite = TRUE))
-  purrr::walk(file.path(sql_dir, paste0(steps, ".sql")),
+  purrr::walk(file.path(sql_dir, paste0(sql_steps, ".sql")),
               function(f) DBI::dbExecute(con, sql_text(f)))
   DBI::dbGetQuery(con, sql_text(file.path(sql_dir, "quality_checks.sql")))
 }
 
 r_checks <- function(frame) {
-  cohort <- dplyr::filter(study(frame), !is.na(met_guideline))
+  cohort <- study_cohort(frame)
   tibble::tibble(
     check = c("analysis_rows", "study_rows", "met_guideline", "deaths"),
     value = c(nrow(frame), nrow(cohort),

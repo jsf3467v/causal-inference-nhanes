@@ -1,7 +1,5 @@
 -- Mortality status, follow-up months, and underlying cause of death.
--- Mirrors outcome() in R/recode.R. The early-death flag is gone, because
--- reverse causation is now handled by the landmark in R/estimate.R rather
--- than by a derived column.
+-- Mirrors outcome() in R/recode.R.
 CREATE OR REPLACE TABLE outcome AS
 SELECT
   SEQN,

@@ -30,7 +30,8 @@ Imports:
     tibble,
     timeROC
 Suggests:
-    here,
+    callr,
     renv,
-    testthat
+    testthat,
+    withr
 Encoding: UTF-8

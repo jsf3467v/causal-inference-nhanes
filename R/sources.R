@@ -1,6 +1,5 @@
-# NHANES survey tables and the public-use linked mortality files.
-# Raw files cache to data/raw, and each download lands in a temporary file
-# that renames only on success, so a failed transfer cannot affect the cache.
+# NHANES survey tables and the public-use linked mortality files, cached in
+# data/raw. A download lands in a temporary file and renames only on success.
 
 nhanes_base    <- "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public"
 mortality_base <- "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality"
@@ -20,24 +19,25 @@ demo_cols <- c("RIDAGEYR", "RIAGENDR", "RIDRETH1", "DMDEDUC2", "INDFMPIR",
 paq_cols  <- c("PAQ650", "PAQ655", "PAD660", "PAQ665", "PAQ670", "PAD675")
 smq_cols  <- c("SMQ020", "SMQ040")
 mcq_cols  <- c("MCQ160C", "MCQ160F", "MCQ220")
-bmx_cols  <- c("BMXBMI")
+bmx_cols  <- "BMXBMI"
 
 local_copy <- function(url, file) {
-  if (!file.exists(parent_dir(file))) {
+  if (!file.exists(writable(file))) {
     part <- tempfile(tmpdir = dirname(file))
     on.exit(unlink(part), add = TRUE)
-    utils::download.file(url, part, mode = "wb", quiet = TRUE)
-    file.rename(part, file)
+    stopifnot(utils::download.file(url, part, mode = "wb", quiet = TRUE) == 0,
+              file.rename(part, file))
   }
   file
 }
 
+# all_of stops on a column absent from a cycle instead of dropping it.
 nhanes_table <- function(cyc, suffix, stem, columns) {
   table <- paste0(stem, "_", suffix)
   url   <- paste0(nhanes_base, "/", substr(cyc, 1, 4), "/DataFiles/", table, ".xpt")
   file  <- local_copy(url, file.path("data", "raw", paste0(table, ".XPT")))
   haven::read_xpt(file) |>
-    dplyr::select(dplyr::any_of(c("SEQN", columns))) |>
+    dplyr::select(dplyr::all_of(c("SEQN", columns))) |>
     dplyr::mutate(cycle = cyc)
 }
 

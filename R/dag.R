@@ -29,7 +29,7 @@ adjustment_set <- function(dag, exposure) {
 }
 
 dag_figure <- function(dag, path) {
-  grDevices::png(parent_dir(path), width = 950, height = 650, res = 120)
+  grDevices::png(writable(path), width = 950, height = 650, res = 120)
   plot(dagitty::graphLayout(dag))
   grDevices::dev.off()
   path

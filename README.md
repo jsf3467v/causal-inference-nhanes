@@ -4,31 +4,31 @@
 
 The project answers this question in two acts. The first act measures how well baseline characteristics predict death within five years. The second act estimates the causal effect of the activity itself, which requires separating that effect from the many ways active and inactive adults already differ at baseline.
 
-The data comprise six cycles of the National Health and Nutrition Examination Survey from 2007 through 2018, which is linked to mortality records through 2019. The cohort is adults age 40 and older who were eligible for follow-up and had a known activity level. Activity is leisure-time aerobic minutes per week, and 150 minutes marks the guideline threshold.
+The data are six cycles of the National Health and Nutrition Examination Survey (NHANES) from 2007 through 2018, linked to mortality records through 2019. The cohort is adults age 40 and older who were eligible for mortality follow-up, attended the examination, and reported a known activity level. Activity is leisure-time aerobic minutes per week in moderate equivalents, with vigorous minutes counted twice, and 150 minutes marks the guideline threshold.
 
 **[Read the full report](https://jsf3467v.github.io/causal-inference-nhanes/)**, which continuous integration renders and publishes on every push to main.
 
 ## Result
 
-Meeting the guideline is associated with a 2.6 percentage point decrease in five-year mortality risk among those who meet it. The population average treatment effect on the treated is $-0.0257$, with a 95% confidence interval ranging from $-0.0330$ to $-0.0184$. The co-primary landmark, which excludes the first 24 months and redefines follow-up, shows a similar effect of $-0.0241$. The consistency between these two findings suggests the effect isn't due to frail individuals being both inactive and near death. An E-value of $3.1$ indicates that an unmeasured confounder would need at least this level of association with both activity and mortality to negate the observed effect.
+The estimated effect of meeting the guideline is a 2.6 percentage point reduction in five-year mortality risk among those who meet it. The population average treatment effect on the treated is $-0.0257$, with a 95% confidence interval from $-0.0330$ to $-0.0184$. The co-primary landmark, which excludes participants who died or were censored in the first 24 months and re-anchors follow-up there, gives a similar $-0.0241$ (95% confidence interval $-0.0369$ to $-0.0114$). The agreement between the two argues against an effect driven by frail adults who are both inactive and near death. The E-value is $3.1$ for the estimate and $2.4$ for the confidence limit nearest the null, the minimum risk-ratio association an unmeasured confounder would need with both activity and mortality, beyond the measured adjustment, to explain the estimate away.
 
-The first act reaches a time-dependent area under the curve of $0.829$ at five years against $0.794$ for an age-only model scored the same way. So, everything besides age buys about three and a half points of discrimination. Validation performance is flat across an eighty-fold range of node sizes and the selected value sits at the edge of the grid, which says the forest's flexibility is not being used and that mortality here is close to a smooth function of age. Predicting the outcome well and estimating the effect of changing it are separate problems, and this is what the separation looks like.
+The first act reaches a time-dependent area under the curve of $0.840$ at five years on the held-out test partition, against $0.786$ for an age-only forest scored the same way. Everything besides age adds about five points of discrimination. Validation performance peaks at a minimum node size of 405 within a grid from 5 to 3645, which favors shallow trees, and age outweighs all other predictors combined in permutation importance. Mortality here is close to a smooth function of age. Predicting the outcome well and estimating the effect of changing it are separate problems, and this is what the separation looks like.
 
-This remains observational. The estimate rests on the causal diagram being right, and the diagram is an assumption rather than a finding.
+The data are observational. The estimate rests on the causal diagram being right, and the diagram is an assumption.
 
 ## Design
 
-The estimand is fixed in [`protocol.md`](protocol.md) before any estimation runs. It is the population average treatment effect on the treated at five years, estimated by entropy balancing ([Hainmueller 2012](https://doi.org/10.1093/pan/mpr025)) with the pooled examination weights, with variance from survey bootstrap replicate weights that respect the cluster design. The adjustment sets derive from the causal diagram in `R/dag.R` and are pinned by a test. A reverse-causation landmark is co-primary. The protocol names every sensitivity analysis, including a smoking positive control, an accidental-death negative control with competing risks, a mediator pair, and an E-value.
+The estimand is fixed in [`protocol.md`](protocol.md) before any estimation runs. It is the population average treatment effect on the treated at five years, estimated by entropy balancing ([Hainmueller 2012](https://doi.org/10.1093/pan/mpr025)) with the pooled examination weights as sampling weights. Variance comes from Rao-Wu-Yue-Beaumont bootstrap replicate weights that resample primary sampling units within strata, with the balancing model refit in every replicate. The adjustment sets derive from the causal diagram in `R/dag.R`, and a test pins them. The protocol names every sensitivity analysis, which are a ten-year horizon, a smoking positive control, an accidental-death negative control with competing risks, a mediator pair, and an E-value.
 
-## Audit
+## Checks and open items
 
-The protocol, causal diagram, and pipeline graph govern every design decision, ensuring no script deviates from the estimand, adjustment sets, or execution order. The survey design influences both the estimate and variance, with each interval undergoing a replicate construction. Adjustment sets are determined and validated through testing, while the system's tests, database cross-checks, and continuous integration detect actual errors rather than passing blindly.
+Every interval passes through one replicate construction. The cohort builds twice, once in R and once in DuckDB from the SQL files, and the pipeline stops if four cohort counts diverge between the two.
 
-Three issues remain unresolved. Missing family income is handled by complete-case deletion; the exposure is dichotomized at 150 minutes per week; and the implied conditional independencies in the causal diagram have not yet been tested against the data.
+Three items remain open. Missing family income is handled by complete-case deletion, the exposure is dichotomized at 150 minutes per week, and the implied conditional independencies of the causal diagram remain untested against the data.
 
 ## Reproducing
 
-The project is a [`targets`](https://docs.ropensci.org/targets/) pipeline. Reproduction is one command from the project root, intermediate results cache to `_targets/`, and an interrupted run resumes at the first stale node.
+The project is a [`targets`](https://docs.ropensci.org/targets/) pipeline. Intermediate results cache to `_targets/`, and an interrupted run resumes at the first outdated target.
 
 ```r
 install.packages("renv")
@@ -36,19 +36,19 @@ renv::restore()                    # installs the pinned packages from renv.lock
 targets::tar_make()                # pulls data, builds everything, renders the report
 ```
 
-`renv::restore()` installs the package versions recorded in `renv.lock`, which continuous integration also restores. The pipeline needs R 4.4 or newer and [Quarto](https://quarto.org) for the report. It runs on macOS, Linux, and Windows, and all paths are relative to the project root.
+The lockfile pins the package versions behind the published results, recorded under R 4.6.0. Continuous integration installs the dependencies listed in `DESCRIPTION` on R 4.4.2. The report needs [Quarto](https://quarto.org), and all paths are relative to the project root.
 
-Raw files are downloaded once from the Centers for Disease Control and Prevention and stored in the `data/raw` directory. Each file is first downloaded with a temporary name and only renamed upon successful completion, preventing partial files from remaining in the cache if a transfer fails.
+Raw files download once from the Centers for Disease Control and Prevention into `data/raw`. Each download lands in a temporary file and takes its final name only after the transfer completes, which keeps partial files out of the cache.
 
-Three core operations are initialized: the replicate weight construction, the data split, and the forest. The replicate weight loop is designed to run across the available CPU cores. Since no estimation step employs randomness, the output remains consistent regardless of the number of workers. The forest thread count is set in `R/scoring.R` due to each thread's generator being seeded individually.
+Three operations draw random numbers, the replicate weights, the data split, and the forest, and each has a fixed seed in `_targets.R`. The replicate loop runs on all but one of the available cores, or on one core under Windows. Entropy balancing is deterministic, which makes replicate results identical at any worker count. The forest thread count is fixed in `R/scoring.R`, since a fixed seed reproduces the same forest only at a fixed thread count.
 
 ## Outputs
 
-Generated outputs are not monitored. `tar_make()` saves tables in `tables/`, figures in `figures/`, exports to Tableau in `dashboard/`, and creates the report at `report.html`. During continuous integration, the report is generated on each push to main and published to the `gh-pages` branch. The raw cohort patterns are displayed on a [Tableau Public dashboard](https://public.tableau.com/app/profile/a.keith/viz/ActivityandMortalityChart/Dashboard1).
+Generated outputs stay out of version control. A run writes tables to `tables/`, figures to `figures/`, the Tableau export to `dashboard/`, the DuckDB mirror to `data/processed/`, and the report to `report.html`. On each push to main, continuous integration runs the pipeline and publishes the report to the `gh-pages` branch. The raw cohort patterns appear on a [Tableau Public dashboard](https://public.tableau.com/app/profile/a.keith/viz/ActivityandMortalityChart/Dashboard1).
 
 ## Testing
 
-The tests run on synthetic data and require no download. One test simulates a cohort with a known true risk difference in closed form and asserts that the estimator recovers it. A second pins the adjustment sets derived from the causal diagram. Fixture tests exercise the published sentinel codes for refused and do-not-know responses across every recoding path, and a further fixture checks that codes outside the published range become missing rather than being assigned a category invented from the data.
+The tests run offline on synthetic data. A simulated cohort with a closed-form risk difference checks that the estimator recovers it. Fixtures exercise the published sentinel codes for refused and do-not-know answers on every recoding path, and codes outside the published range become missing. A synthetic raw bundle, written to disk as XPT and fixed-width files, checks the file readers and checks the SQL mirror against the R cohort. Further tests pin the adjustment sets, the replicate variance formula, the E-value, the forest partitions and scoring, and every output writer.
 
 ```r
 testthat::test_dir("tests/testthat", stop_on_failure = TRUE)
@@ -57,11 +57,10 @@ testthat::test_dir("tests/testthat", stop_on_failure = TRUE)
 ## Layout
 
 ```
-_targets.R        pipeline graph, options, seeds
+_targets.R        pipeline graph, constants, seeds
 protocol.md       the estimand, fixed before estimation
-AUDIT.md          the faults found in the previous version and their resolution
 R/                functions only, sourced by the pipeline
 SQL/              the DuckDB mirror of the cohort build
-tests/testthat/   fixture and estimator tests
+tests/testthat/   fixtures, estimator, and pipeline tests
 report.qmd        report source, rendered by the pipeline
 ```

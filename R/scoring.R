@@ -12,7 +12,10 @@ auroc_horizon <- function(time, event, risk, months) {
   auc
 }
 
+# A forest read back from the targets store dispatches predict only once
+# ranger is loaded.
 forest_risk <- function(forest, baked, months) {
+  loadNamespace("ranger")
   pred <- stats::predict(forest, baked, num.threads = forest_threads)
   step <- findInterval(months, pred$unique.death.times)
   if (step == 0) rep(0, nrow(baked)) else 1 - pred$survival[, step]

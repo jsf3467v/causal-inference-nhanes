@@ -1,20 +1,15 @@
 # Pipeline graph. Reproduction is targets::tar_make() from the project root.
-# Intermediate results cache to _targets/, so an interrupted run resumes at
-# the first stale node. Three seeded operations exist in the project, which
-# are the replicate weights, the data split, and the forest.
+# Intermediate results cache to _targets/, and an interrupted run resumes at
+# the first stale node. The seeded operations are the replicate weights, the
+# data split, and the forest.
 
 library(targets)
 library(tarchetypes)
 
 tar_source("R")
 
-tar_option_set(
-  packages = c("dplyr", "tibble", "purrr", "readr", "ggplot2",
-               "haven", "survival", "survey", "svrep", "WeightIt", "cobalt",
-               "dagitty", "tableone", "rsample", "recipes", "ranger",
-               "timeROC", "DBI", "duckdb"),
-  format = "rds"
-)
+# timeROC evaluates Surv() without a namespace, so survival stays attached.
+tar_option_set(packages = "survival")
 
 options(timeout = 600)
 
@@ -22,6 +17,7 @@ months_5yr      <- 60
 months_10yr     <- 120
 landmark_origin <- 24
 replicate_draws <- 500
+accident_code   <- "004"
 
 list(
   tar_target(raw, raw_bundle()),
@@ -46,7 +42,7 @@ list(
   tar_target(dat_bmi, arm(frame, met_guideline, c(adj_activity, "bmi"))),
   tar_target(dat_accident,
              arm(frame, met_guideline, adj_activity,
-                 cause_event(died, ucod, "004"))),
+                 cause_event(died, ucod, accident_code))),
 
   tar_target(fit_activity,
              entropy_weights(dat_activity, adj_activity,
@@ -123,13 +119,14 @@ list(
   tar_target(scores_csv, table_file(scores,
                                     file.path("tables", "prediction_scores.csv")),
              format = "file"),
-  tar_target(tuning_csv, table_file(tuning,
-                                  file.path("tables", "tuning.csv")),
-           format = "file"),
+  tar_target(tuning_csv, table_file(tuning, file.path("tables", "tuning.csv")),
+             format = "file"),
   tar_target(flow_csv, table_file(flow, file.path("tables", "cohort_flow.csv")),
              format = "file"),
   tar_target(missing_csv, table_file(missing_tbl,
                                      file.path("tables", "missingness.csv")),
+             format = "file"),
+  tar_target(parity_csv, table_file(parity, file.path("tables", "parity.csv")),
              format = "file"),
   tar_target(table_one_txt, lines_file(table_one,
                                        file.path("tables", "table_one.txt")),

@@ -1,4 +1,5 @@
 -- Leisure-time aerobic activity in moderate-equivalent minutes per week.
+-- Mirrors exposure() in R/recode.R.
 CREATE OR REPLACE TABLE treatment AS
 WITH paq_clean AS (
   SELECT

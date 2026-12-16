@@ -1,10 +1,14 @@
-# Derives the analysis frame from the raw bundle.
-# Exposure is leisure-time aerobic activity in moderate-equivalent minutes.
-# Sentinel codes for refused and do not know map to missing.
+# Derives the analysis frame from the raw bundle. Exposure is leisure-time
+# aerobic activity in moderate-equivalent minutes. Sentinel codes for refused
+# and do not know map to missing.
+
+guideline_min <- 150
 
 na_high <- function(x, cap) {
   dplyr::if_else(as.numeric(x) >= cap, NA_real_, as.numeric(x))
 }
+
+answered_yes <- function(x) dplyr::case_when(x == 1 ~ TRUE, x == 2 ~ FALSE)
 
 exposure <- function(paq) {
   paq |>
@@ -15,7 +19,7 @@ exposure <- function(paq) {
       vig_week = dplyr::case_when(PAQ650 == 2 ~ 0, PAQ650 == 1 ~ vig_days * vig_min),
       mod_week = dplyr::case_when(PAQ665 == 2 ~ 0, PAQ665 == 1 ~ mod_days * mod_min),
       active_min = mod_week + 2 * vig_week,
-      met_guideline = dplyr::if_else(active_min >= 150, 1L, 0L)
+      met_guideline = as.integer(active_min >= guideline_min)
     ) |>
     dplyr::select(SEQN, active_min, met_guideline)
 }
@@ -32,16 +36,13 @@ smoking <- function(smq) {
     )
 }
 
+# Any yes counts, and a missing answer matters only when nothing else is yes.
 comorbidity <- function(mcq) {
-  yes_no <- function(x) {
-    dplyr::if_else(x == 1, 1L, dplyr::if_else(x == 2, 0L, NA_integer_))
-  }
   mcq |>
     dplyr::transmute(
       SEQN,
-      prior_disease = dplyr::if_else(
-        yes_no(MCQ160C) == 1 | yes_no(MCQ160F) == 1 | yes_no(MCQ220) == 1,
-        1L, 0L)
+      prior_disease = as.integer(answered_yes(MCQ160C) | answered_yes(MCQ160F) |
+                                   answered_yes(MCQ220))
     )
 }
 
@@ -49,7 +50,7 @@ outcome <- function(mort) {
   mort |>
     dplyr::transmute(
       SEQN,
-      eligible_mort = dplyr::if_else(eligstat == 1, 1L, 0L),
+      eligible_mort = as.integer(eligstat == 1),
       died = mortstat,
       follow_months = permth_exm,
       ucod
@@ -80,11 +81,13 @@ covariates <- function(demo) {
 }
 
 analysis_frame <- function(raw) {
-  covariates(raw$demo) |>
+  frame <- covariates(raw$demo) |>
     dplyr::left_join(exposure(raw$paq), by = "SEQN") |>
     dplyr::left_join(smoking(raw$smq), by = "SEQN") |>
     dplyr::left_join(comorbidity(raw$mcq), by = "SEQN") |>
     dplyr::left_join(dplyr::transmute(raw$bmx, SEQN, bmi = BMXBMI), by = "SEQN") |>
     dplyr::left_join(outcome(raw$mort), by = "SEQN") |>
     dplyr::mutate(row_id = dplyr::row_number())
+  stopifnot(!anyDuplicated(frame$SEQN))
+  frame
 }

@@ -1,11 +1,5 @@
-# testthat evaluates each file in a child of the global environment and does
-# not load R/ on its own, so without this the suite fails on "could not find
-# function" rather than on anything it is meant to catch.
-#
-# testthat also sets the working directory to the test folder, so the root is
-# found by walking up to the directory that holds _targets.R. That keeps one
-# command working from the project root, from tests/testthat, and in
-# continuous integration.
+# Sources R/ from the project root, found by walking up to _targets.R, so the
+# suite runs from the root, from tests/testthat, and in continuous integration.
 
 project_root <- function(start = ".") {
   path <- normalizePath(start, mustWork = TRUE)
@@ -17,4 +11,5 @@ project_root <- function(start = ".") {
   }
 }
 
+library(survival)
 targets::tar_source(file.path(project_root(), "R"))

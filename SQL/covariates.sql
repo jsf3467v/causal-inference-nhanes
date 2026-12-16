@@ -1,8 +1,6 @@
--- Demographics, design fields, and the pooled six-cycle weight.
--- Mirrors covariates() in R/recode.R, labels included, so the DuckDB table
--- reads the same as the R frame. Education codes 7 and 9 are refused and do
--- not know, so they drop to null. Survey cycle is carried because the causal
--- diagram gives it edges to both exposure and outcome.
+-- Demographics, design fields, and the pooled six-cycle weight. Mirrors
+-- covariates() in R/recode.R, labels included. Education codes 7 and 9
+-- (refused, do not know) and codes outside the published range become null.
 CREATE OR REPLACE TABLE covariates AS
 SELECT
   SEQN,

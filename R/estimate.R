@@ -7,6 +7,10 @@ study <- function(frame) {
                 !is.na(follow_months), !is.na(died))
 }
 
+study_cohort <- function(frame) {
+  dplyr::filter(study(frame), !is.na(met_guideline))
+}
+
 arm <- function(frame, treat_expr, adjusters, event_expr = died) {
   study(frame) |>
     dplyr::transmute(row_id, pooled_weight, treat = {{ treat_expr }},
@@ -39,24 +43,33 @@ balanced_weights <- function(dat, adjusters, sampling) {
   entropy_weights(dat, adjusters, sampling)$weights * sampling
 }
 
-km_risk <- function(dat, weights, months) {
-  fit  <- survival::survfit(survival::Surv(time, event) ~ treat,
-                            data = dat, weights = weights)
-  ctrl <- 1 - summary(fit[1], times = months, extend = TRUE)$surv
-  trt  <- 1 - summary(fit[2], times = months, extend = TRUE)$surv
+# Stratum 1 is control and stratum 2 is treated; a single arm stops the fit.
+arm_curves <- function(dat, weights) {
+  fit <- survival::survfit(survival::Surv(time, event) ~ treat,
+                           data = dat, weights = weights)
+  stopifnot(identical(names(fit$strata), c("treat=0", "treat=1")))
+  fit
+}
+
+risk_rows <- function(months, trt, ctrl) {
   tibble::tibble(months = months, risk_treated = trt, risk_control = ctrl,
                  rd = trt - ctrl)
 }
 
+km_risk <- function(dat, weights, months) {
+  fit  <- arm_curves(dat, weights)
+  risk <- function(k) 1 - summary(fit[k], times = months, extend = TRUE)$surv
+  risk_rows(months, risk(2), risk(1))
+}
+
 # Aalen-Johansen cumulative incidence with other causes as competing events.
 aj_risk <- function(dat, weights, months, state) {
-  fit  <- survival::survfit(survival::Surv(time, event) ~ treat,
-                            data = dat, weights = weights)
+  fit  <- arm_curves(dat, weights)
   col  <- match(state, fit$states)
-  ctrl <- as.numeric(summary(fit[1, ], times = months, extend = TRUE)$pstate[, col])
-  trt  <- as.numeric(summary(fit[2, ], times = months, extend = TRUE)$pstate[, col])
-  tibble::tibble(months = months, risk_treated = trt, risk_control = ctrl,
-                 rd = trt - ctrl)
+  risk <- function(k) {
+    as.numeric(summary(fit[k, ], times = months, extend = TRUE)$pstate[, col])
+  }
+  risk_rows(months, risk(2), risk(1))
 }
 
 risk_ratio <- function(risks) {
@@ -76,22 +89,29 @@ replicate_cores <- function() {
   else max(1L, parallel::detectCores() - 1L)
 }
 
+replicate_stats <- function(dat, reps, stat, size) {
+  idx <- match(dat$row_id, reps$row_id)
+  stopifnot(!anyNA(idx))
+  one <- function(k) {
+    w    <- reps$weights[idx, k]
+    keep <- w > 0
+    tryCatch(stat(dat[keep, , drop = FALSE], w[keep]),
+             error = function(e) rep(NA_real_, size))
+  }
+  draws <- parallel::mclapply(seq_along(reps$rscales), one,
+                              mc.cores = replicate_cores())
+  stopifnot(all(vapply(draws, is.numeric, logical(1))), lengths(draws) == size)
+  matrix(unlist(draws), nrow = size)
+}
+
 # Point estimate from the pooled weight, variance from the replicate design
 # scale. The balancing model refits inside every replicate, zero-weight rows
 # leave that replicate, and the run stops if more than the allowed share of
 # replicates is lost, since selective failures would shrink the interval.
 replicate_estimate <- function(dat, reps, stat, floor = 0.95) {
-  idx   <- match(dat$row_id, reps$row_id)
   point <- stat(dat, dat$pooled_weight)
-  one <- function(k) {
-    w    <- reps$weights[idx, k]
-    keep <- w > 0
-    tryCatch(stat(dat[keep, , drop = FALSE], w[keep]),
-             error = function(e) rep(NA_real_, length(point)))
-  }
-  draws <- do.call(cbind, parallel::mclapply(seq_along(reps$rscales), one,
-                                             mc.cores = replicate_cores()))
-  ok <- colSums(is.na(draws)) == 0
+  draws <- replicate_stats(dat, reps, stat, length(point))
+  ok    <- colSums(is.na(draws)) == 0
   stopifnot(mean(ok) >= floor)
   dev <- (draws[, ok, drop = FALSE] - point)^2
   se  <- sqrt(reps$scale * as.vector(dev %*% reps$rscales[ok]) / mean(ok))

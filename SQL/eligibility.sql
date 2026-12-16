@@ -1,6 +1,6 @@
 -- Study cohort of adults age 40 and older with known activity and exam
--- follow-up. The follow-up filter matches study() in shared.R so the checks
--- reproduce the R cohort. Interview-only participants have no exam date.
+-- follow-up. Mirrors study_cohort() in R/estimate.R. Interview-only
+-- participants have no exam date.
 CREATE OR REPLACE TABLE study_cohort AS
 SELECT *
 FROM analysis_table
