@@ -36,7 +36,7 @@ renv::restore()                    # installs the pinned packages from renv.lock
 targets::tar_make()                # pulls data, builds everything, renders the report
 ```
 
-The lockfile pins the package versions behind the published results, recorded under R 4.6.0. Continuous integration installs the dependencies listed in `DESCRIPTION` on R 4.4.2. The report needs [Quarto](https://quarto.org), and all paths are relative to the project root.
+The lockfile pins the package versions used for local runs, recorded under R 4.6.0. Continuous integration installs the current releases of the packages listed in `DESCRIPTION` on R 4.4.2 and renders the published report with them. The report needs [Quarto](https://quarto.org), and all paths are relative to the project root.
 
 Raw files download once from the Centers for Disease Control and Prevention into `data/raw`. Each download lands in a temporary file and takes its final name only after the transfer completes, which keeps partial files out of the cache.
 
