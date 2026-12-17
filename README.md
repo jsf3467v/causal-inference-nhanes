@@ -1,4 +1,4 @@
-[![CI](https://github.com/jsf3467v/causal-inference-nhanes/actions/workflows/ci.yml/badge.svg)](https://github.com/jsf3467v/causal-inference-nhanes/actions/workflows/ci.yml)
+[![CI](https://github.com/r97vf893u/causal-inference-nhanes/actions/workflows/ci.yml/badge.svg)](https://github.com/r97vf893u/causal-inference-nhanes/actions/workflows/ci.yml)
 
 # Does Meeting the Aerobic Activity Guideline Lower Mortality
 
@@ -6,7 +6,7 @@ The project answers this question in two acts. The first act measures how well b
 
 The data are six cycles of the National Health and Nutrition Examination Survey (NHANES) from 2007 through 2018, linked to mortality records through 2019. The cohort is adults age 40 and older who were eligible for mortality follow-up, attended the examination, and reported a known activity level. Activity is leisure-time aerobic minutes per week in moderate equivalents, with vigorous minutes counted twice, and 150 minutes marks the guideline threshold.
 
-**[Read the full report](https://jsf3467v.github.io/causal-inference-nhanes/)**, which continuous integration renders and publishes on every push to main.
+**[Read the full report](https://r97vf893u.github.io/causal-inference-nhanes/)**, which continuous integration renders and publishes on every push to main.
 
 ## Result
 
