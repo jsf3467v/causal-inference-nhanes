@@ -26,6 +26,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
+    env:
+      TZ: America/New_York
     permissions:
       contents: write
     steps:
