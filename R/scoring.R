@@ -1,6 +1,6 @@
 # One scoring definition shared by the tuning stage and the final evaluation
-# keeps the numbers comparable. A fixed thread count lets a fixed seed grow
-# the same forest on any machine.
+# keeps the numbers comparable. A fixed thread count keeps the summed
+# permutation importance identical between runs.
 
 forest_threads <- 2L
 

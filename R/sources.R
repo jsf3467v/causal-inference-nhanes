@@ -46,7 +46,7 @@ nhanes_stack <- function(stem, columns) {
     nhanes_table(cycle, suffix, stem, columns))
 }
 
-# Fixed-width layout from the NCHS sample program shipped with the .dat files.
+# Fixed-width layout from the NCHS sample program for the .dat files.
 mortality_table <- function(cyc) {
   name <- paste0("NHANES_", gsub("-", "_", cyc), "_MORT_2019_PUBLIC.dat")
   file <- local_copy(paste0(mortality_base, "/", name),

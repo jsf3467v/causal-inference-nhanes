@@ -19,6 +19,7 @@ study_dag <- function() {
     education -> activity    education -> death    education -> smoke
     income_ratio -> activity income_ratio -> death income_ratio -> smoke
     cycle -> activity        cycle -> death        cycle -> smoke
+    age -> education         education -> income_ratio
   }")
 }
 

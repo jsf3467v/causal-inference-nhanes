@@ -1,6 +1,6 @@
 # Protocol
 
-This document fixes the estimand before any estimation runs. Every analysis in the pipeline is an instance of this specification, and each departure from it is a named sensitivity analysis listed below.
+This document fixes the estimand for the current pipeline. It was written after an earlier version of the study had estimated the effect on the same data by matching and inverse-probability weighting. Every causal analysis in the pipeline is an instance of this specification, and each departure from it is a named sensitivity analysis listed below.
 
 ## Estimand
 
@@ -24,10 +24,10 @@ Reverse causation is the largest threat, which makes the landmark analysis co-pr
 
 1. A ten-year horizon on the same weighted curves.
 2. A positive control of current against never smoking, with its own derived adjustment set.
-3. A negative control on accidental death, estimated as an Aalen-Johansen cumulative incidence with other causes as competing events.
+3. A negative control on accidental death, estimated as an Aalen-Johansen cumulative incidence with other causes as competing events. It uses the 2007 through 2014 cycles, the only ones whose public-use mortality file releases the accident code.
 4. A mediator pair on the subset with measured body mass index, one fit without it and one with it.
 5. An E-value on the risk-ratio scale for unmeasured confounding.
 
 ## Open items
 
-Missing family income is handled by complete-case deletion. The exposure is dichotomized at 150 minutes per week. The implied conditional independencies of the causal diagram remain untested against the data.
+Missing family income is handled by complete-case deletion. The exposure is dichotomized at 150 minutes per week. Most of the conditional independencies implied by the causal diagram remain untested against the data. The arrows from education to income and from age to education were added after their rank correlations in the cohort, 0.48 and -0.10, contradicted the earlier diagram. Both adjustment sets are unchanged.

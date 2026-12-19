@@ -24,7 +24,7 @@ test_that("exposure converts days and minutes to moderate-equivalent minutes", {
   # 5 days x 30 min moderate, no vigorous. Exactly at the threshold.
   expect_equal(out$active_min[2], 150)
   expect_equal(out$met_guideline[2], 1L)
-  # PAQ655 = 77, refused day count, poisons the total rather than counting zero.
+  # PAQ655 = 77, refused day count, makes the total missing instead of zero.
   expect_true(is.na(out$active_min[3]))
   expect_true(is.na(out$met_guideline[3]))
   # Both screeners answered no, which makes the total a real zero.
@@ -105,7 +105,7 @@ test_that("covariates sends codes outside the published range to missing", {
   out <- covariates(demo)
   expect_true(is.na(out$race[1]))       # RIDRETH1 has no code 6
   expect_true(is.na(out$education[1]))  # DMDEDUC2 has no code 6
-  expect_true(is.na(out$sex[2]))        # case_when falls through, unlike recode
+  expect_true(is.na(out$sex[2]))        # RIAGENDR has no code 0
 })
 
 test_that("answered_yes maps 1 and 2 and sends every other code to missing", {

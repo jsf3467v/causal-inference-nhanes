@@ -8,7 +8,7 @@ writable <- function(path) {
 
 figure_file <- function(plot, path, width, height) {
   ggplot2::ggsave(writable(path), plot, width = width, height = height,
-                  dpi = 150)
+                  dpi = 150, bg = "white")
   path
 }
 

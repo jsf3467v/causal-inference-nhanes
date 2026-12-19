@@ -86,7 +86,7 @@ e_value <- function(rr) {
 # identical at any worker count.
 replicate_cores <- function() {
   if (.Platform$OS.type == "windows") 1L
-  else max(1L, parallel::detectCores() - 1L)
+  else max(1L, parallel::detectCores() - 1L, na.rm = TRUE)
 }
 
 replicate_stats <- function(dat, reps, stat, size) {
@@ -107,7 +107,7 @@ replicate_stats <- function(dat, reps, stat, size) {
 # Point estimate from the pooled weight, variance from the replicate design
 # scale. The balancing model refits inside every replicate, zero-weight rows
 # leave that replicate, and the run stops if more than the allowed share of
-# replicates is lost, since selective failures would shrink the interval.
+# replicates is lost, since selective failures would narrow the interval.
 replicate_estimate <- function(dat, reps, stat, floor = 0.95) {
   point <- stat(dat, dat$pooled_weight)
   draws <- replicate_stats(dat, reps, stat, length(point))

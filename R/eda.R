@@ -4,16 +4,14 @@
 minutes_cap <- 600
 
 cohort_flow <- function(frame) {
-  base   <- frame$age >= 40 & frame$eligible_mort == 1
-  follow <- base & !is.na(frame$follow_months) & !is.na(frame$died)
   tibble::tibble(
     step = c("all", "age 40 plus", "mortality eligible",
              "exam follow-up", "exposure known"),
     n = c(nrow(frame),
           sum(frame$age >= 40, na.rm = TRUE),
-          sum(base, na.rm = TRUE),
-          sum(follow, na.rm = TRUE),
-          sum(follow & !is.na(frame$met_guideline), na.rm = TRUE)))
+          sum(frame$age >= 40 & frame$eligible_mort == 1, na.rm = TRUE),
+          nrow(study(frame)),
+          nrow(study_cohort(frame))))
 }
 
 # Analysis variables only. Cause of death is blank for survivors by design
@@ -44,7 +42,8 @@ minutes_figure <- function(cohort, path) {
     ggplot2::geom_vline(xintercept = guideline_min) +
     ggplot2::labs(x = paste("Weekly moderate-equivalent leisure minutes,",
                             "capped at", minutes_cap),
-                  y = "Participants")
+                  y = "Participants") +
+    ggplot2::theme_minimal(base_size = 13)
   figure_file(plot, path, width = 7, height = 4)
 }
 

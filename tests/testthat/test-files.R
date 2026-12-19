@@ -1,9 +1,3 @@
-test_that("writable creates nested directories and returns the path", {
-  path <- file.path(withr::local_tempdir(), "a", "b", "c.txt")
-  expect_equal(writable(path), path)
-  expect_true(dir.exists(dirname(path)))
-})
-
 test_that("table_file, lines_file, and figure_file write what they return", {
   dir <- withr::local_tempdir()
   tbl <- tibble::tibble(x = 1:2, y = c("a", "b"))

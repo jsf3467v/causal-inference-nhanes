@@ -50,7 +50,7 @@ test_that("the pipeline statistics run through the survey replicates", {
   neg <- negative_table(acc, reps, f$adj, 60)
   expect_named(neg, c("analysis", "months", "n", "deaths", "estimate", "se",
                       "ci_low", "ci_high", "replicates"))
-  expect_equal(neg$deaths, sum(acc$event == "target"))
+  expect_equal(neg$deaths, sum(acc$event == "target" & acc$time <= 60))
 })
 
 test_that("evalue_table exponentiates the log ratio interval", {

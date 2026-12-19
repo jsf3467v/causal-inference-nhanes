@@ -20,6 +20,9 @@ landmark_origin <- 24
 replicate_draws <- 500
 accident_code   <- "004"
 
+# The public-use file releases the accident code for these cycles only.
+accident_cycles <- c("2007-2008", "2009-2010", "2011-2012", "2013-2014")
+
 list(
   tar_target(raw, raw_bundle()),
   tar_target(frame, analysis_frame(raw)),
@@ -42,7 +45,8 @@ list(
                  adj_smoke)),
   tar_target(dat_bmi, arm(frame, met_guideline, c(adj_activity, "bmi"))),
   tar_target(dat_accident,
-             arm(frame, met_guideline, adj_activity,
+             arm(droplevels(dplyr::filter(frame, cycle %in% accident_cycles)),
+                 met_guideline, adj_activity,
                  cause_event(died, ucod, accident_code))),
 
   tar_target(fit_activity,

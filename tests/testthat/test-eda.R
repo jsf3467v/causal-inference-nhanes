@@ -1,10 +1,11 @@
-test_that("cohort_flow narrows monotonically to the study cohort", {
-  frame <- fixture_frame(n = 900)
-  flow  <- cohort_flow(frame)
-  expect_equal(flow$n[1], nrow(frame))
-  expect_true(all(diff(flow$n) <= 0))
-  expect_equal(flow$n[4], nrow(study(frame)))
-  expect_equal(flow$n[5], nrow(study_cohort(frame)))
+test_that("cohort_flow drops one participant at each step", {
+  frame <- tibble::tibble(
+    age           = c(39, 40, 50, 60, 65),
+    eligible_mort = c(1, 0, 1, 1, 1),
+    follow_months = c(10, NA, NA, 30, 40),
+    died          = c(0, NA, 1, 0, 1),
+    met_guideline = c(1, 1, 0, NA, 1))
+  expect_equal(cohort_flow(frame)$n, 5:1)
 })
 
 test_that("missingness reports the fraction missing, largest first", {

@@ -41,7 +41,7 @@ rd_rows <- function(est, labels, n) {
 negative_table <- function(dat, reps, adjusters, months) {
   replicate_estimate(dat, reps, aj_stat(adjusters, months)) |>
     dplyr::transmute(analysis = "negative_control", months = months,
-                     n = nrow(dat), deaths = sum(dat$event == "target"),
+                     n = nrow(dat), deaths = sum(dat$event == "target" & dat$time <= months),
                      estimate, se, ci_low, ci_high, replicates)
 }
 
@@ -60,7 +60,7 @@ evalue_table <- function(est) {
               if ((rr[1] - 1) * (near - 1) <= 0) 1 else e_value(near)))
 }
 
-# Kish effective sample size per arm, shown rather than asserted.
+# Kish effective sample size per arm, shown as a diagnostic.
 diagnostics_table <- function(dat, fit) {
   w   <- fit$weights * dat$pooled_weight
   ess <- tapply(w, dat$treat, function(x) sum(x)^2 / sum(x^2))
